@@ -740,7 +740,9 @@ bool xyzcal_searchZ(void)
 	int16_t z0 = _Z;
 	//	int16_t min_z = -6000;
 	//	int16_t dz = 100;
-	int16_t z = z0;
+	int16_t z = z0 + 800; //start 2mm above the current height, the sensor may already trigger at z0
+	xyzcal_lineXYZ_to(x0, y0, z, 200, 0);
+	DBG(_n("xyzcal_searchZ start z=%d (z0=%d)\n"), z, z0);
 	while (z > -2300) //-6mm + 0.25mm
 	{
 		uint16_t ad = 0;
@@ -771,7 +773,8 @@ bool xyzcal_scan_and_process(void)
 	int16_t z = _Z;
 
 	uint8_t *pixels = (uint8_t *)block_buffer;
-	xyzcal_scan_pixels_32x32(x, y, z - 372, 2400, 200, pixels);
+	DBG(_n("scan window: min_z=%d max_z=%d\n"), z - 372, z + 400);
+	xyzcal_scan_pixels_32x32(x, y, z - 372, z + 400, 200, pixels);
 
 	uint16_t *histo = (uint16_t *)(pixels + 32 * 32);
 	xyzcal_histo_pixels_32x32(pixels, histo);
