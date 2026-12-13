@@ -3177,6 +3177,13 @@ bool gcode_M45(bool onlyZ, int8_t verbosity_level)
     else
     {
       lcd_show_fullscreen_message_and_wait_P(PSTR("Calibration failed! Check the axes and run again."));
+      // DEBUG: show the measured Z height of the Z sanity check
+      lcd_clear();
+      lcd_set_cursor(0, 0);
+      lcd_printf_P(PSTR("Z=%.2f soll %.2f"), (double)st_get_position_mm(Z_AXIS), (double)MESH_HOME_Z_SEARCH);
+      lcd_set_cursor(0, 1);
+      lcd_printf_P(PSTR("Toleranz +-%.2f"), (double)HOME_Z_SEARCH_THRESHOLD);
+      lcd_wait_for_click();
       final_result = false;
     }
   }
