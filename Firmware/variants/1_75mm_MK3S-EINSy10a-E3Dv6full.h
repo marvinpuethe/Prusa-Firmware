@@ -143,6 +143,7 @@
 
 // New XYZ calibration
 #define NEW_XYZCAL
+#define XYZCAL_DEBUG_NO_PROMPTS // TEMPORARY DEBUG: auto-confirm LCD dialogs during M45, remove when calibration works
 
 // Watchdog support
 #define WATCHDOG

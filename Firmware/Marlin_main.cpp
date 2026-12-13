@@ -2986,6 +2986,11 @@ void adjust_bed_reset()
 //! @param verbosity_level
 //! @retval true Succeeded
 //! @retval false Failed
+#ifdef XYZCAL_DEBUG_NO_PROMPTS
+// TEMPORARY DEBUG: while true, LCD confirmation dialogs return immediately (see ultralcd.cpp)
+bool xyzcal_debug_no_prompts = false;
+#endif //XYZCAL_DEBUG_NO_PROMPTS
+
 bool gcode_M45(bool onlyZ, int8_t verbosity_level)
 {
   bool final_result = false;
@@ -3183,7 +3188,10 @@ bool gcode_M45(bool onlyZ, int8_t verbosity_level)
       lcd_printf_P(PSTR("Z=%.2f soll %.2f"), (double)st_get_position_mm(Z_AXIS), (double)MESH_HOME_Z_SEARCH);
       lcd_set_cursor(0, 1);
       lcd_printf_P(PSTR("Toleranz +-%.2f"), (double)HOME_Z_SEARCH_THRESHOLD);
-      lcd_wait_for_click();
+#ifdef XYZCAL_DEBUG_NO_PROMPTS
+      if (!xyzcal_debug_no_prompts)
+#endif //XYZCAL_DEBUG_NO_PROMPTS
+        lcd_wait_for_click();
       final_result = false;
     }
   }
@@ -6126,7 +6134,13 @@ eeprom_update_word((uint16_t*)EEPROM_NOZZLE_DIAMETER_uM,0xFFFF);
           verbosity_level = (c == ' ' || c == '\t' || c == 0) ? 1 : code_value_short();
         }
 #endif //SUPPORT_VERBOSITY
+#ifdef XYZCAL_DEBUG_NO_PROMPTS
+        xyzcal_debug_no_prompts = true;
+#endif //XYZCAL_DEBUG_NO_PROMPTS
         gcode_M45(only_Z, verbosity_level);
+#ifdef XYZCAL_DEBUG_NO_PROMPTS
+        xyzcal_debug_no_prompts = false;
+#endif //XYZCAL_DEBUG_NO_PROMPTS
       }
       break;
 

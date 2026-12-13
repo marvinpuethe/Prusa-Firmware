@@ -3624,8 +3624,18 @@ const char* lcd_display_message_fullscreen_P(const char *msg)
  * This function is blocking.
  * @param msg message to be displayed from PROGMEM
  */
+#ifdef XYZCAL_DEBUG_NO_PROMPTS
+extern bool xyzcal_debug_no_prompts; // TEMPORARY DEBUG, defined in Marlin_main.cpp
+#endif //XYZCAL_DEBUG_NO_PROMPTS
+
 void lcd_show_fullscreen_message_and_wait_P(const char *msg)
 {
+#ifdef XYZCAL_DEBUG_NO_PROMPTS
+    if (xyzcal_debug_no_prompts) {
+        printf_P(PSTR("[auto-confirm] %S\n"), msg);
+        return;
+    }
+#endif //XYZCAL_DEBUG_NO_PROMPTS
     LcdUpdateDisabler lcdUpdateDisabler;
     const char *msg_next = lcd_display_message_fullscreen_P(msg);
     bool multi_screen = msg_next != NULL;
@@ -3796,6 +3806,12 @@ int8_t lcd_show_multiscreen_message_two_choices_and_wait_P(const char *msg, bool
 //! @retval -1 screen timed out
 int8_t lcd_show_fullscreen_message_yes_no_and_wait_P(const char *msg, bool allow_timeouting, bool default_yes)
 {
+#ifdef XYZCAL_DEBUG_NO_PROMPTS
+    if (xyzcal_debug_no_prompts) {
+        printf_P(PSTR("[auto-confirm] %S -> %S\n"), msg, default_yes ? PSTR("yes") : PSTR("no"));
+        return default_yes ? 1 : 0;
+    }
+#endif //XYZCAL_DEBUG_NO_PROMPTS
 
 	lcd_display_message_fullscreen_P(msg);
 	
