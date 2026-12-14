@@ -705,12 +705,20 @@ uint8_t xyzcal_find_pattern_12x12_in_32x32(uint8_t* pixels, uint16_t* pattern, u
 const uint16_t xyzcal_point_pattern_10[12] PROGMEM = {0x000, 0x0f0, 0x1f8, 0x3fc, 0x7fe, 0x7fe, 0x7fe, 0x7fe, 0x3fc, 0x1f8, 0x0f0, 0x000};
 const uint16_t xyzcal_point_pattern_08[12] PROGMEM = {0x000, 0x000, 0x0f0, 0x1f8, 0x3fc, 0x3fc, 0x3fc, 0x3fc, 0x1f8, 0x0f0, 0x000, 0x000};
 
+/// custom (non-original printer geometry):
+/// the sensor may already trigger at the start height, so searchZ starts above it,
+/// and the scan window needs headroom above the found height (was a fixed absolute ceiling of 2400)
+#define XYZCAL_SEARCHZ_START_RAISE 800 ///< steps, start the search this far above the current height
+#define XYZCAL_SCAN_LOWER_Z 372        ///< steps, lowers min_z after searchZ (original: 72)
+#define XYZCAL_SCAN_HEADROOM 400       ///< steps, scan ceiling above the height where the sensor triggered
+
 bool xyzcal_searchZ(void) {
 	//@size=118
 	DBG(_n("xyzcal_searchZ x=%ld y=%ld z=%ld\n"), count_position[X_AXIS], count_position[Y_AXIS], count_position[Z_AXIS]);
 	int16_t x0 = _X;
 	int16_t y0 = _Y;
-	int16_t z = _Z;
+	int16_t z = _Z + XYZCAL_SEARCHZ_START_RAISE;
+	xyzcal_lineXYZ_to(x0, y0, z, 200, 0);
 //	int16_t min_z = -6000;
 //	int16_t dz = 100;
 	while (z > -2300) { //-6mm + 0.25mm
@@ -721,7 +729,7 @@ bool xyzcal_searchZ(void) {
 
 			/// return to starting XY position
 			/// magic constant, lowers min_z after searchZ to obtain more dense data in scan
-			const pos_i16_t lower_z = 72;
+			const pos_i16_t lower_z = XYZCAL_SCAN_LOWER_Z;
 			xyzcal_lineXYZ_to(x0, y0, _Z - lower_z, 200, 0);
 			return true;
 		}
@@ -959,7 +967,7 @@ BedSkewOffsetDetectionResultType xyzcal_scan_and_process(){
 		pattern10[i] = pgm_read_word((uint16_t*)(xyzcal_point_pattern_10 + i));
 	}
 
-	xyzcal_scan_pixels_32x32_Zhop(x, y, z, 2400, 200, matrix32);
+	xyzcal_scan_pixels_32x32_Zhop(x, y, z, z + XYZCAL_SCAN_LOWER_Z + XYZCAL_SCAN_HEADROOM, 200, matrix32);
 	print_image(matrix32);
 	if (!check_scan(matrix32))
 		return BED_SKEW_OFFSET_DETECTION_POINT_SCAN_FAILED;

@@ -282,7 +282,7 @@ your extruder heater takes 2 minutes to hit the target on heating.
 
 #define Z_HEIGHT_HIDE_LIVE_ADJUST_MENU 2.0f
 
-#define HOME_Z_SEARCH_THRESHOLD 0.15f             // Threshold of the Z height in calibration
+#define HOME_Z_SEARCH_THRESHOLD 0.5f              // Threshold of the Z height in calibration
 
 // The position of the homing switches
 //#define MANUAL_HOME_POSITIONS  // If defined, MANUAL_*_HOME_POS below will be used
