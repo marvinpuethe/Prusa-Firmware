@@ -3,8 +3,6 @@
 
 #include "boards.h"
 
-#define LARGE_FLASH true
-
 /*****************************************************************
 * Rambo Pin Assignments 1.3
 ******************************************************************/
@@ -23,6 +21,11 @@
 
 #ifndef KNOWN_BOARD
 #error Unknown MOTHERBOARD value in configuration.h
+#endif
+
+#if !defined(SDA_PIN) && (defined(__AVR_ATmega1280__) || defined(__AVR_ATmega2560__))
+#define SDA_PIN 20
+#define SCL_PIN 21
 #endif
 
 //List of pins which to ignore when asked to change by gcode, 0 and 1 are RX and TX, do not mess with those!
